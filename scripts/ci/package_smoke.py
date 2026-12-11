@@ -82,6 +82,13 @@ def check(wheel):
                         args += ['--approved']
                     run('-B', *args)
                     assert (target / 'aikya/docs/indice.md').is_file()
+                    # Check actual packaged installation, without checkout imports.
+                    for agent, model in {'architect': 'opus', 'developer': 'sonnet',
+                                         'repository-reader': 'haiku', 'git-operator': 'haiku'}.items():
+                        text = (target / '.claude/agents' / (agent + '.md')).read_text()
+                        assert ('\nmodel: ' + model + '\n') in text, agent
+                    assert json.loads((target / '.aikya/model-policy.json').read_text())['utility_model'] == 'haiku'
+                    assert json.loads((target / '.claude/settings.json').read_text())['model'] == 'opusplan'
                     (target / 'memory_fixture.py').write_text('class LocalMemoryFixture: pass\n')
                     run('-B', runtime / 'aikya_cli.py', 'memory', '--target', target, '--refresh')
                     assert 'LocalMemoryFixture' in (target / 'aikya/docs/memory/view/index.html').read_text()

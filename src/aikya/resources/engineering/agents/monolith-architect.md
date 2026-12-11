@@ -3,7 +3,7 @@ name: monolith-architect
 description: Designs and reviews monolithic and modular-monolith applications. Use
   for single-deploy systems, module boundaries, in-process integrations, monolith
   modernization and decomposition decisions.
-model: sonnet
+model: opus
 effort: high
 tools:
 - Read

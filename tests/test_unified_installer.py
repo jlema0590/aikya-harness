@@ -59,6 +59,7 @@ class UnifiedInstaller(unittest.TestCase):
             with patch.dict(os.environ,{'CLAUDE_CONFIG_DIR':str(root/'config'),'CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC':'1'}):
                 adapter=plugins.Claude(root)
                 adapter.preflight(bundle.claude_version)
+                baseline=[p['id'] for p in adapter.inventory()]
                 receipt={}
                 plan=components.plan_components('global',None,None,None)
                 result=components.install_plugins(bundle,plan,receipt,adapter,lambda:None)
@@ -67,12 +68,13 @@ class UnifiedInstaller(unittest.TestCase):
                 adapter.command('plugin','install','aikya-boxbot@aikya-mods','--scope','user','--json')
                 result=components.install_plugins(bundle,plan,receipt,adapter,lambda:None)
                 self.assertNotIn('aikya-boxbot',result['plugins'])
-                self.assertEqual(3,len(adapter.inventory()))
+                self.assertCountEqual(baseline+['aikya-flow@aikya-mods','aikya-usage@aikya-mods','aikya-boxbot@aikya-mods'],
+                                      [p['id'] for p in adapter.inventory()])
                 adopt=components.plan_components('global',None,['aikya-boxbot'],receipt,action='update')
                 components.install_plugins(bundle,adopt,receipt,adapter,lambda:None)
                 self.assertFalse(receipt['plugins']['aikya-boxbot']['remove_on_uninstall'])
                 components.uninstall_plugins(receipt,adapter,lambda:None)
-                self.assertEqual(['aikya-boxbot@aikya-mods'],[p['id'] for p in adapter.inventory()])
+                self.assertCountEqual(baseline+['aikya-boxbot@aikya-mods'],[p['id'] for p in adapter.inventory()])
                 self.assertEqual('aikya-mods',adapter.marketplaces()[0]['name'])
 
     def test_partial_failure_records_success_and_retry_resumes(self):
@@ -183,6 +185,7 @@ class UnifiedInstaller(unittest.TestCase):
             release(root/'assets','0.0.11',plugin_version='0.1.1');new=mods.prepare_mods('0.0.11',root/'sources',root/'assets')
             with patch.dict(os.environ,{'CLAUDE_CONFIG_DIR':str(root/'config'),'CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC':'1'}):
                 adapter=plugins.Claude(project);adapter.preflight();receipt={}
+                baseline=[p['id'] for p in adapter.inventory()]
                 plan=components.plan_components('project',project,['aikya-flow'],None)
                 components.install_plugins(old,plan,receipt,adapter,lambda:None)
                 updated=components.plan_components('project',project,None,receipt,action='update')
@@ -191,7 +194,7 @@ class UnifiedInstaller(unittest.TestCase):
                 self.assertEqual(1,len(installed));self.assertEqual('0.1.1',installed[0]['version'])
                 self.assertEqual('project',installed[0]['scope'])
                 components.uninstall_plugins(receipt,adapter,lambda:None)
-                self.assertEqual([],adapter.inventory())
+                self.assertCountEqual(baseline,[p['id'] for p in adapter.inventory()])
 
     def test_failed_uninstall_remains_partial_and_retains_remaining_ownership(self):
         components=self.module('components')

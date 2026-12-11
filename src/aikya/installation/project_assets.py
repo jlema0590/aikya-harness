@@ -2,6 +2,7 @@
 from __future__ import annotations
 from aikya.resource_paths import source_path
 import hashlib
+import json
 import shutil
 from pathlib import Path
 from aikya.documentation.layout import asset_bytes,stamp
@@ -26,7 +27,17 @@ def copy_project_template(plan:InstallationPlan,actions:list[str])->None:
         if rel.as_posix() in ('CLAUDE.md','harness.json','.claude/settings.json') or (adopt_existing and (rel.parts[0] in ('.github', 'infra') or rel.name in ('.gitignore', 'Dockerfile', 'compose.yml', 'compose.yaml', 'docker-compose.yml', 'docker-compose.yaml') or rel.suffix in ('.tf', '.tfvars'))):
             continue
         dest = target / (Path('aikya/scripts') / Path(*rel.parts[1:]) if rel.parts[0]=='scripts' else Path('aikya/test') / Path(*rel.parts[1:]) if rel.parts[0]=='tests' else rel)
-        rendered=asset_bytes(dest,source.read_bytes())
+        raw=source.read_bytes()
+        if rel.parent == Path('.claude/agents'):
+            from aikya.routing.policy import render_agent_model
+            policy_path = target/'.aikya/model-policy.json'
+            try:
+                if policy_path.is_symlink():raise ValueError('Symlinked model policy')
+                policy = json.loads(policy_path.read_text(encoding='utf8')) if policy_path.is_file() else None
+                raw=render_agent_model(source.stem,raw.decode('utf8'),policy).encode('utf8')
+            except (OSError,ValueError,UnicodeError) as exc:
+                actions.append(f'NOTICE model policy: {exc}; source agent model retained')
+        rendered=asset_bytes(dest,raw)
         if dest.exists():
             if upgrade_exact_markdown_source(target,source,dest,actions):continue
             old_hash = V3_TEMPLATE_HASHES.get(rel.as_posix())
