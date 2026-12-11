@@ -16,8 +16,8 @@ def enabled_policy(**overrides):
             "model_access_confirmed": True, **overrides}
 
 class LegacyCompatibilityTests(unittest.TestCase):
-    def test_591_no_policy_keeps_routine_inherit(self):
-        policy = validated(None)
+    def test_legacy_v1_keeps_routine_inherit(self):
+        policy = validated({"schema_version": 1})
         self.assertEqual(resolved_agent_model("planner", policy), "opus")
         self.assertEqual(resolved_agent_model("java-developer", policy), "inherit")
         self.assertFalse(auxiliary_ready(policy))
@@ -64,20 +64,20 @@ class NewPolicyTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     validated({**DEFAULT, **values})
 
-    def test_opted_in_agent_models_and_critical_inherit(self):
+    def test_opted_in_auxiliary_models_keep_technical_work_on_sonnet(self):
         p = validated(enabled_policy())
         self.assertTrue(auxiliary_ready(p, "classification"))
         self.assertEqual(resolved_agent_model("aikya-auxiliary-analyzer", p), HAIKU_55)
         self.assertEqual(resolved_agent_model("aikya-docs-assistant", p), HAIKU_55)
-        self.assertEqual(resolved_agent_model("security-reviewer", p), "inherit")
-        self.assertEqual(resolved_agent_model("terraform-engineer", p), "inherit")
+        self.assertEqual(resolved_agent_model("security-reviewer", p), "sonnet")
+        self.assertEqual(resolved_agent_model("terraform-engineer", p), "sonnet")
 
     def test_provider_and_unconfirmed_fallback(self):
         for policy in (enabled_policy(model_provider="bedrock"),
                        enabled_policy(model_access_confirmed=False),
                        enabled_policy(routing_mode="deterministic")):
             self.assertFalse(auxiliary_ready(policy))
-            self.assertEqual(resolved_agent_model("log-summarizer", policy), "inherit")
+            self.assertEqual(resolved_agent_model("log-summarizer", policy), "sonnet")
 
     def test_capability_probe_never_fakes_live_access(self):
         self.assertEqual(parse_cli_version("2.1.293 (Claude Code)"), (2, 1, 293))
@@ -101,7 +101,7 @@ class RouterTests(unittest.TestCase):
     def test_flutter_bug_avoids_opus(self):
         r = route("Corrige botón favoritos Flutter", affected_components=1)
         self.assertEqual(r["recommended_role"], "flutter-developer")
-        self.assertEqual(r["recommended_model"], "inherit")
+        self.assertEqual(r["recommended_model"], "sonnet")
 
     def test_devops_complex_uses_orchestrator(self):
         r = route("Crear pipeline GitHub Actions Helm Kubernetes",

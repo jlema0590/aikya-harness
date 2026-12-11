@@ -3,6 +3,7 @@
 from __future__ import annotations
 import argparse
 import json
+import re
 from pathlib import Path
 
 HAIKU_45 = "claude-haiku-4-5-20251001"
@@ -10,11 +11,16 @@ HAIKU_55 = "claude-haiku-5-5"
 ROLES = frozenset({"aikya-auxiliary-analyzer", "aikya-docs-assistant", "log-summarizer"})
 AUX_TASKS = frozenset({"extraction", "classification", "routing", "documentation", "log-summary"})
 MODEL_NAMES = frozenset({"inherit", "opus", "sonnet", "haiku", HAIKU_45, HAIKU_55})
+PLANNING_ROLES = frozenset({"architect", "cloud-architect", "clean-architecture-architect",
+                           "event-driven-architect", "layered-architecture-architect",
+                           "microservices-architect", "monolith-architect"})
+UTILITY_ROLES = frozenset({"repository-reader", "documentation-maintainer", "git-operator"})
 V1_DEFAULT = {"schema_version": 1, "planning_model": "opus",
               "orchestration_model": "opus", "routine_model": "inherit",
               "auxiliary_model": "inherit", "auxiliary_enabled": False,
               "user_approved": False}
 DEFAULT = {**V1_DEFAULT, "schema_version": 2, "auxiliary_model": HAIKU_55,
+           "routine_model": "sonnet", "utility_model": "haiku",
            "model_provider": "anthropic", "model_access_confirmed": False,
            "allowed_tasks": sorted(AUX_TASKS), "routing_mode": "hybrid",
            "confidence_threshold": 0.85, "max_delegation_depth": 1,
@@ -37,6 +43,9 @@ def validated(raw: dict | None) -> dict:
     for key in ("planning_model", "orchestration_model", "routine_model", "auxiliary_model"):
         if not isinstance(result[key], str) or result[key] not in MODEL_NAMES:
             raise ValueError("unsupported model selection: " + key)
+    if version == 2 and (not isinstance(result["utility_model"], str) or
+                         result["utility_model"] not in MODEL_NAMES):
+        raise ValueError("unsupported model selection: utility_model")
     if result["routine_model"] == HAIKU_45:
         raise ValueError("Haiku 4.5 is restricted to approved auxiliary tasks")
     for key in ("auxiliary_enabled", "user_approved"):
@@ -94,6 +103,11 @@ def resolved_agent_model(role: str, policy: dict) -> str:
         return p["planning_model"]
     if role == "orchestrator":
         return p["orchestration_model"]
+    if p["schema_version"] == 2:
+        if role in PLANNING_ROLES:
+            return p["planning_model"]
+        if role in UTILITY_ROLES:
+            return p["utility_model"]
     if role in ROLES:
         if p["schema_version"] == 1:
             # Preserve existing v1 routing for log-summarizer, but do not enable new agents.
@@ -105,6 +119,18 @@ def resolved_agent_model(role: str, policy: dict) -> str:
         if any(auxiliary_ready(p, task) for task in tasks):
             return p["auxiliary_model"]
     return p["routine_model"]
+
+
+def render_agent_model(role: str, text: str, policy: dict | None = None) -> str:
+    """Render only the native model field, shared by base and catalog installers."""
+    model = resolved_agent_model(role, validated(policy))
+    frontmatter, separator, body = text.partition('\n---\n')
+    if not frontmatter.startswith('---\n') or not separator:
+        raise ValueError('agent must start with YAML frontmatter')
+    rendered, count = re.subn(r'(?m)^model:[^\n]*$', 'model: ' + model, frontmatter)
+    if count != 1:
+        raise ValueError('agent must declare exactly one model field')
+    return rendered + separator + body
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Validate Aikya model policy (offline)")

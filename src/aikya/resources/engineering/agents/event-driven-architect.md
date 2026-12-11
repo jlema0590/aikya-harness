@@ -3,7 +3,7 @@ name: event-driven-architect
 description: Designs event-driven systems and asynchronous integration. Use for domain/integration
   events, brokers, Kafka/RabbitMQ, outbox, sagas, consumer contracts, retries and
   delivery semantics.
-model: sonnet
+model: opus
 effort: high
 tools:
 - Read

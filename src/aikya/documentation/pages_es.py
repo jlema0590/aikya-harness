@@ -297,6 +297,8 @@ No hay garantía de reducción porcentual de tokens. El ahorro se comprobará co
 6. Mantén la respuesta acotada: archivos modificados, pruebas, riesgos y docs actualizados. Evita duplicar documentación o informes de agentes sin valor.
 7. Subagentes sólo si aportan especialización, aislamiento útil o revisión independiente; para cambios triviales, ejecución directa.
 8. No indexes, instales, sincronicies ni llames a servicios externos automáticamente por petición. Descargas/updates requieren aprobación y auditoría.
+9. Los agentes nativos nuevos usan Opus para planificación, arquitectura y orquestación, Sonnet para trabajo técnico y Haiku para lectura auxiliar, evaluación documental y commits locales autorizados. Invoca los agentes por nombre sin sobrescribir su modelo.
+10. utility_model del esquema v2 controla los auxiliares nativos por separado del enrutador semántico opcional, que sigue requiriendo activación explícita. Leer un archivo no cambia el modelo del agente. Se conservan políticas, agentes y ajustes personalizados; revísalos y reinicia Claude Code tras los cambios. Consulta .claude/rules/04-model-routing.md.
 '''
     # Sólo se crean documentos especializados para tecnologías seleccionadas.
     info = profile.get('infrastructure', {})

@@ -3,7 +3,7 @@ name: microservices-architect
 description: Designs and audits microservice boundaries and distributed systems. Use
   for independently deployable services, API/event contracts, data ownership, resilience,
   migrations and platform readiness.
-model: sonnet
+model: opus
 effort: high
 tools:
 - Read
