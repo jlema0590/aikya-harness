@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+## v7.2.3 — 2026-12-11
+- Route native planning, architecture and orchestration to Opus, technical work to Sonnet and bounded reading, documentation assessment and authorized local Git commits to Haiku. Add native repository-reader and git-operator agents, shared base/catalog model rendering and schema-v2 utility_model.
+- Use opusplan for fresh main-session settings, preserve existing custom agents/settings and v1 policies, and retain separate opt-in gates for the semantic auxiliary router. Add installation/reinstall regression coverage and bilingual model-policy guidance.
+
 ## v7.2.2 — 2026-11-05
 
 - Reuse verified global Aikya commands during project registration and onboarding, avoiding duplicate user/project entries and redundant bootstrap runtime creation. Preserve standalone local installation when global command provenance is unavailable.

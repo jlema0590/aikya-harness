@@ -1,5 +1,24 @@
 # Token and context policy
 
+## Native model defaults
+
+New installations assign Opus to planning, architecture and orchestration; Sonnet
+to implementation, tests, infrastructure development and technical review; and
+Haiku to bounded auxiliary reading, documentation assessment and authorized local
+commits. The native repository-reader and git-operator are base agents. Git
+authorization remains specific to the current commit and paths; the agent never
+pushes or bypasses hooks.
+
+Schema-v2 utility_model controls these native utilities independently of the
+optional semantic auxiliary router, whose explicit consent/provider gates remain
+unchanged. Schema v1 and existing custom project policies, settings and agents
+remain intact on reinstall. Updating the runtime does not migrate those files.
+Fresh host settings use opusplan (Opus in Plan mode, Sonnet in execution); use the
+named orchestrator for Opus orchestration outside Plan mode. Model aliases depend
+on the provider; host/invocation overrides can supersede an agent's default.
+File-read tools do not independently change models. Review preserved project
+instructions and restart Claude Code after explicitly changing agent files.
+
 ## Retrieval and output
 
 Implementation workflows share a local current-source packet with a default total
