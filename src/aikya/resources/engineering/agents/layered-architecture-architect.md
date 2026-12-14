@@ -3,7 +3,7 @@ name: layered-architecture-architect
 description: Designs layered or N-tier applications. Use for controller-service-repository
   flows, layer responsibility reviews, DTO boundaries, transactions and maintainable
   enterprise applications.
-model: sonnet
+model: opus
 effort: high
 tools:
 - Read

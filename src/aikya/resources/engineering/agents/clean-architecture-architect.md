@@ -3,7 +3,7 @@ name: clean-architecture-architect
 description: Analyzes Clean Architecture boundaries and dependency direction. Use
   for use cases, entities, ports/adapters, domain isolation, or architectural refactors.
   Not for routine UI edits.
-model: sonnet
+model: opus
 effort: high
 tools:
 - Read

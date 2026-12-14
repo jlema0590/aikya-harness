@@ -203,7 +203,7 @@ def install_selected(root: Path, selection: dict[str, list[str]], source: Path |
             if kind == 'agents':
                 # v6 configures only generated agents; never overwrite custom files.
                 try:
-                    from aikya.routing.policy import validated, resolved_agent_model
+                    from aikya.routing.policy import validated, render_agent_model
                     policy_path = root / '.aikya/model-policy.json'
                     policy = validated(json.loads(policy_path.read_text(encoding='utf8'))
                                        if policy_path.is_file() and not policy_path.is_symlink() else None)
@@ -212,10 +212,7 @@ def install_selected(root: Path, selection: dict[str, list[str]], source: Path |
                         from aikya.routing.models import inspect_cli, capability_status
                         if not capability_status(policy, inspect_cli().get('version'))['ready_for_cli_delegation']:
                             policy = {**policy, 'model_access_confirmed': False}
-                    import re
-                    text = raw.decode('utf8')
-                    text = re.sub(r'(?m)^model:\s*[^\n]+$', 'model: ' + resolved_agent_model(name, policy), text, count=1)
-                    raw = text.encode('utf8')
+                    raw = render_agent_model(name, raw.decode('utf8'), policy).encode('utf8')
                 except (OSError, UnicodeError, ValueError) as exc:
                     logs.append(f'AVISO model policy: {exc}')
             from aikya.documentation.layout import asset_bytes

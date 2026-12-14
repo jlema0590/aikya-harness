@@ -8,7 +8,7 @@ from aikya.routing.usage import summarize, estimate_cost, estimate_haiku_55_requ
 
 class PolicyTests(unittest.TestCase):
     def test_v591_backwards_compatibility(self):
-        policy = validated(None)
+        policy = validated({"schema_version": 1})
         self.assertEqual(resolved_agent_model("planner", policy), "opus")
         self.assertEqual(resolved_agent_model("java-developer", policy), "inherit")
         self.assertFalse(policy["auxiliary_enabled"])

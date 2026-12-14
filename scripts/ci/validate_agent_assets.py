@@ -18,6 +18,7 @@ READ_ONLY_AGENTS = {"architect", "cloud-architect", "code-reviewer",
                     "qa-reviewer", "security-reviewer", "documentation-maintainer",
                     "planner", "aikya-auxiliary-analyzer", "aikya-docs-assistant",
                     "log-summarizer"}
+READ_ONLY_AGENTS.add("repository-reader")
 
 
 def parse_frontmatter(path: Path) -> tuple[dict, list[str]]:

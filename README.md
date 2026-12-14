@@ -317,6 +317,32 @@ New monorepos can plan application workspaces under `apps/`, with shared
 `packages/` and `contracts/`. A singlerepo keeps its application at the root.
 Existing projects are not reorganized automatically.
 
+### Native agent model policy
+
+New project installations use **Opus** for planning, architecture and orchestration;
+**Sonnet** for development, tests, infrastructure implementation and technical review;
+and **Haiku** for bounded auxiliary reading, documentation assessment and authorized
+local commits. `repository-reader` and `git-operator` are included with the base agents.
+The Git agent requires approval for the specific commit and paths and never pushes.
+
+Fresh Claude Code settings use `opusplan`: Opus in native Plan mode and Sonnet during
+execution. Use the named `orchestrator` for Opus orchestration outside Plan mode.
+`.aikya/model-policy.json` schema v2 exposes `planning_model`, `orchestration_model`,
+`routine_model` and `utility_model`; the latter controls native utility agents separately
+from the opt-in semantic auxiliary router. Its existing approval/access gates remain
+unchanged. Schema v1 policies retain their legacy behavior.
+
+Models are selected per agent, not per file-read tool call. Use a named agent without
+a model override to retain its configured model. Host settings, explicit overrides
+and provider availability can change the effective model; confirm it in Claude Code.
+See the [official agent model documentation](https://code.claude.com/docs/en/sub-agents#choose-a-model)
+and [opusplan documentation](https://code.claude.com/docs/en/model-config#opusplan-model-setting).
+
+Existing project policies, custom agents and model/effort settings are preserved on
+reinstall. Updating the Harness runtime alone does not rewrite them. Review your
+project agent files and policy explicitly, then start a new Claude Code session.
+No automatic extra agents or model calls are launched just by installing the policy.
+
 ## 4. Claude Code commands
 
 | Command | Purpose |

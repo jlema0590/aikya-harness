@@ -203,8 +203,14 @@ customized skills.
 5. Delegate only when specialization or context isolation is useful.
 6. Record actual checks, risks and documentation changes.
 7. Never download or invoke external infrastructure automatically.
-8. Auxiliary Haiku models require explicit opt-in; critical decisions remain
-   the responsibility of the main model.
+8. Native defaults use Opus for planning/architecture/orchestration, Sonnet for
+   technical work and Haiku for bounded reading/documentation assessment and
+   authorized local commits. Use named agents without model overrides.
+9. Schema-v2 utility_model controls native utility agents separately from the
+   optional semantic auxiliary router, which still requires explicit opt-in.
+   File-read tools retain their agent's model; no per-tool model switch occurs.
+   Existing custom policies/settings/agents are preserved; review them explicitly
+   and restart Claude Code after changes. See .claude/rules/04-model-routing.md.
 """,
     }
     if frontend != "none" or mobile != "none":

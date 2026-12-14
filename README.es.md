@@ -325,6 +325,32 @@ Los monorepos nuevos pueden organizar las aplicaciones bajo `apps/`, con `packag
 y `contracts/` compartidos. Un repositorio de una sola aplicación la mantiene en la raíz.
 Los proyectos existentes no se reorganizan automáticamente.
 
+### Política de modelos de los agentes
+
+Las instalaciones nuevas usan **Opus** para planificación, arquitectura y orquestación;
+**Sonnet** para desarrollo, pruebas, implementación de infraestructura y revisión técnica;
+y **Haiku** para lectura auxiliar acotada, evaluación documental y commits locales
+autorizados. Los agentes base incluyen `repository-reader` y `git-operator`.
+El agente Git exige autorización para el commit y las rutas concretas y nunca hace push.
+
+Las configuraciones nuevas de Claude Code usan `opusplan`: Opus en el modo Plan nativo
+y Sonnet durante la ejecución. Para orquestar con Opus fuera del modo Plan, usa el agente
+`orchestrator`. El esquema v2 de `.aikya/model-policy.json` ofrece `planning_model`,
+`orchestration_model`, `routine_model` y `utility_model`; este último controla los agentes
+auxiliares nativos por separado del enrutador semántico opcional. Sus controles de
+aprobación y acceso se mantienen. El esquema v1 conserva su comportamiento anterior.
+
+El modelo se selecciona por agente, no por cada lectura de archivo. Invoca el agente
+por su nombre sin sobrescribir su modelo. La configuración del host, una sobrescritura
+explícita o la disponibilidad del proveedor pueden cambiar el modelo efectivo;
+compruébalo en Claude Code. Consulta la [documentación oficial de agentes](https://code.claude.com/docs/en/sub-agents#choose-a-model)
+y de [opusplan](https://code.claude.com/docs/en/model-config#opusplan-model-setting).
+
+La reinstalación conserva las políticas, agentes y ajustes personalizados de modelo y
+esfuerzo. Actualizar solo el runtime no los reescribe. Revisa explícitamente los archivos
+de agentes y la política del proyecto y abre una sesión nueva de Claude Code.
+Instalar la política no lanza agentes ni llamadas adicionales a modelos automáticamente.
+
 ## 4. Comandos de Claude Code
 
 | Comando | Finalidad |

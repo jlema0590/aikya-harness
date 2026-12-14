@@ -156,5 +156,6 @@
   "statusLine": {
     "type": "command",
     "command": "python3 -B \"${CLAUDE_PROJECT_DIR}/aikya/scripts/harness/aikya_statusline.py\""
-  }
+  },
+  "model": "opusplan"
 }
